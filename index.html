@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Tính GPA cần đạt để chạm mục tiêu</title>
+  <title>Tính GPA cần đạt + Quy đổi A/B/C/D</title>
   <style>
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; background:#f6f7fb; }
-    .wrap { max-width: 860px; margin: 28px auto; padding: 0 14px; }
+    .wrap { max-width: 900px; margin: 28px auto; padding: 0 14px; }
     .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
     h1 { margin: 0 0 12px; font-size: 20px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -28,81 +28,164 @@
     .warn { background:#fff3e6; color:#8a4b00; border: 1px solid #ffd6ad; }
     .bad { background:#ffe9ee; color:#9b1230; border: 1px solid #ffc2cf; }
     .mono { font-variant-numeric: tabular-nums; }
-    .small { font-size: 12px; color:#555; margin-top: 8px; }
+    .small { font-size: 12px; color:#555; margin-top: 8px; line-height: 1.5; }
     .divider { height:1px; background:#e8ebf5; margin: 14px 0; }
     .kpi { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 720px){ .kpi { grid-template-columns: 1fr; } }
     .kpi .box { background:#fff; border:1px solid #e6e9f4; border-radius: 12px; padding: 10px; }
     .kpi .t { font-size: 12px; color:#666; }
     .kpi .v { margin-top: 4px; font-size: 16px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border:1px solid #e6e9f4; }
+    th, td { padding: 10px; border-bottom: 1px solid #eef1fa; font-size: 13px; text-align: left; }
+    th { background:#f8f9ff; color:#333; }
+    tr:last-child td { border-bottom: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>Tính GPA tối thiểu cần đạt cho phần tín chỉ còn lại</h1>
+      <h1>Tính GPA tối thiểu cần đạt + Quy đổi điểm chữ</h1>
 
       <div class="grid">
         <div>
-          <label for="totalCredits">Tổng số tín chỉ toàn chương trình</label>
-          <input id="totalCredits" type="number" min="0" step="1" placeholder="VD: 140" />
+          <label for="totalCredits">Tổng tín chỉ có tính GPA (toàn khóa)</label>
+          <input id="totalCredits" type="number" min="0" step="1" placeholder="VD: 144" />
         </div>
         <div>
-          <label for="doneCredits">Số tín chỉ đã học</label>
-          <input id="doneCredits" type="number" min="0" step="1" placeholder="VD: 75" />
-        </div>
-
-        <div>
-          <label for="currentGpa">GPA hiện tại</label>
-          <input id="currentGpa" type="number" min="0" step="0.01" placeholder="VD: 2.85" />
-        </div>
-        <div>
-          <label for="targetGpa">GPA mong muốn</label>
-          <input id="targetGpa" type="number" min="0" step="0.01" placeholder="VD: 3.20" />
+          <label for="doneCredits">Tín chỉ đã học (có tính GPA)</label>
+          <input id="doneCredits" type="number" min="0" step="1" placeholder="VD: 104" />
         </div>
 
         <div>
-          <label for="maxGpa">Thang điểm tối đa (tuỳ chọn)</label>
+          <label for="currentGpa">GPA hiện tại (hệ 4)</label>
+          <input id="currentGpa" type="number" min="0" step="0.01" placeholder="VD: 3.82" />
+        </div>
+        <div>
+          <label for="targetGpa">GPA mong muốn (hệ 4)</label>
+          <input id="targetGpa" type="number" min="0" step="0.01" placeholder="VD: 3.60" />
+        </div>
+
+        <div>
+          <label for="maxGpa">Thang điểm tối đa</label>
           <select id="maxGpa">
-            <option value="4">4.0 (phổ biến)</option>
+            <option value="4">4.0</option>
             <option value="10">10.0</option>
             <option value="5">5.0</option>
           </select>
         </div>
 
         <div>
-          <label for="exampleCourseCredits">Min GPA “mỗi môn” (giả sử môn có tín chỉ)</label>
+          <label for="exampleCourseCredits">Minh hoạ “mỗi môn” (giả sử môn có tín chỉ)</label>
           <select id="exampleCourseCredits">
-            <option value="3">Giả sử 1 môn = 3 tín chỉ</option>
-            <option value="2">Giả sử 1 môn = 2 tín chỉ</option>
-            <option value="4">Giả sử 1 môn = 4 tín chỉ</option>
-            <option value="1">Giả sử 1 môn = 1 tín chỉ</option>
+            <option value="3">1 môn ≈ 3 tín chỉ</option>
+            <option value="2">1 môn ≈ 2 tín chỉ</option>
+            <option value="4">1 môn ≈ 4 tín chỉ</option>
+            <option value="1">1 môn ≈ 1 tín chỉ</option>
           </select>
         </div>
       </div>
 
       <div class="row">
         <button id="btnCalc">Tính</button>
-        <button id="btnFill" class="secondary" type="button">Điền thử dữ liệu</button>
+        <button id="btnFill" class="secondary" type="button">Điền ví dụ (case bạn)</button>
         <button id="btnReset" class="secondary" type="button">Reset</button>
       </div>
 
       <div id="out" class="result" style="display:none;"></div>
 
       <div class="note">
-        Gợi ý hiểu đúng: “GPA mỗi môn ít nhất” thực tế phụ thuộc tín chỉ từng môn. Công cụ này tính đúng nhất là
-        <b>GPA trung bình tối thiểu theo tín chỉ</b> cho phần còn lại. Mục “mỗi môn” bên trên chỉ là <b>ví dụ</b> (giả sử mỗi môn có cùng số tín chỉ).
+        Quy đổi điểm chữ dựa theo <b>điểm quy đổi hệ 4</b>. “Điểm gốc (hệ 10)” chỉ hiển thị với các mức bạn đã cung cấp khoảng (A+/A/B+/B/C+/C/D+/D/F).
       </div>
+
+      <div class="divider"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Mức</th>
+            <th>Điểm gốc (hệ 10)</th>
+            <th>Điểm quy đổi (hệ 4)</th>
+          </tr>
+        </thead>
+        <tbody id="gradeTableBody"></tbody>
+      </table>
     </div>
   </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
 
-    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+    // Bảng theo đúng mô tả của bạn.
+    // Lưu ý: B- và C- bạn chỉ cho điểm hệ 4 (2.65, 1.65) nhưng không cho range hệ 10 => để null.
+    const GRADE_SCALE = [
+      { letter: "A+", min4: 4.00, max4: 4.00, min10: 9.0, max10: 10.0 },
+      { letter: "A",  min4: 4.00, max4: 4.00, min10: 8.5, max10: 8.9 },
+      { letter: "B+", min4: 3.33, max4: 3.33, min10: 8.0, max10: 8.4 },
+      { letter: "B",  min4: 3.00, max4: 3.00, min10: 7.0, max10: 7.9 },
+      { letter: "B-", min4: 2.65, max4: 2.65, min10: null, max10: null },
+      { letter: "C+", min4: 2.33, max4: 2.33, min10: 6.5, max10: 6.9 },
+      { letter: "C",  min4: 2.00, max4: 2.00, min10: 5.5, max10: 6.4 },
+      { letter: "C-", min4: 1.65, max4: 1.65, min10: null, max10: null },
+      { letter: "D+", min4: 1.33, max4: 1.33, min10: 5.0, max10: 5.4 },
+      { letter: "D",  min4: 1.00, max4: 1.00, min10: 4.0, max10: 4.9 },
+      { letter: "F",  min4: 0.00, max4: 0.00, min10: 0.0, max10: 3.9 },
+    ];
+
     function fmt(n, d=2){
       if (!Number.isFinite(n)) return "—";
       return n.toFixed(d);
+    }
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+    // Trả về mức điểm chữ "tối thiểu" cần đạt dựa trên required GPA (hệ 4).
+    // Logic: chọn grade có điểm hệ 4 >= required và là nhỏ nhất trong các grade đủ điều kiện.
+    function minLetterForRequiredGpa(required4) {
+      const req = required4;
+
+      // Nếu đã <= 0 => không cần "đạt mức nào" (vì mục tiêu đã dư)
+      if (req <= 0) {
+        return {
+          status: "already",
+          letter: "Đã dư mục tiêu",
+          point4: req
+        };
+      }
+
+      // Nếu > 4.0 => không khả thi theo thang 4 (nhưng caller sẽ xử lý thêm theo maxGpa)
+      // Mình vẫn trả null.
+      const candidates = GRADE_SCALE
+        .filter(g => g.min4 >= req)
+        .sort((a,b) => a.min4 - b.min4);
+
+      if (candidates.length === 0) return null;
+      const g = candidates[0];
+
+      // Gợi ý range hệ 10 nếu có
+      let tenInfo = "—";
+      if (g.min10 !== null && g.max10 !== null) {
+        tenInfo = `${g.min10.toFixed(1)} - ${g.max10.toFixed(1)}`;
+      }
+
+      return {
+        status: "need",
+        letter: g.letter,
+        point4: g.min4,
+        tenRange: tenInfo
+      };
+    }
+
+    function renderGradeTable() {
+      const tb = $("gradeTableBody");
+      tb.innerHTML = GRADE_SCALE.map(g => {
+        const ten = (g.min10 === null) ? "—" : `${g.min10.toFixed(1)} - ${g.max10.toFixed(1)}`;
+        return `
+          <tr>
+            <td><b>${g.letter}</b></td>
+            <td class="mono">${ten}</td>
+            <td class="mono">${fmt(g.min4, 2)}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function calc() {
@@ -115,7 +198,6 @@
 
       const out = $("out");
 
-      // Validate cơ bản
       const errs = [];
       if (!(total > 0)) errs.push("Tổng tín chỉ phải > 0.");
       if (!(done >= 0)) errs.push("Tín chỉ đã học phải >= 0.");
@@ -126,24 +208,6 @@
       if (tgt > maxG) errs.push("GPA mong muốn vượt thang điểm tối đa bạn chọn.");
 
       const remaining = total - done;
-      if (total > 0 && remaining === 0) {
-        // Đã học hết
-        if (errs.length === 0) {
-          out.style.display = "block";
-          const status = (cur >= tgt) ? ["Đã đạt mục tiêu", "ok"] : ["Chưa đạt mục tiêu", "warn"];
-          out.innerHTML = `
-            <h2>Kết quả <span class="pill ${status[1]}">${status[0]}</span></h2>
-            <div class="kpi">
-              <div class="box"><div class="t">Tổng TC</div><div class="v mono">${total}</div></div>
-              <div class="box"><div class="t">Đã học</div><div class="v mono">${done}</div></div>
-              <div class="box"><div class="t">Còn lại</div><div class="v mono">${remaining}</div></div>
-            </div>
-            <div class="divider"></div>
-            <div class="mono">Bạn đã học đủ tín chỉ. GPA hiện tại = <b>${fmt(cur,2)}</b>. GPA mục tiêu = <b>${fmt(tgt,2)}</b>.</div>
-          `;
-          return;
-        }
-      }
 
       if (errs.length) {
         out.style.display = "block";
@@ -156,43 +220,93 @@
         return;
       }
 
-      // Tính required average GPA trên phần còn lại (theo tín chỉ)
+      if (remaining === 0) {
+        const status = (cur >= tgt) ? ["Đã đạt mục tiêu", "ok"] : ["Chưa đạt mục tiêu", "warn"];
+        out.style.display = "block";
+        out.innerHTML = `
+          <h2>Kết quả <span class="pill ${status[1]}">${status[0]}</span></h2>
+          <div class="mono">Bạn đã học đủ tín chỉ. GPA hiện tại = <b>${fmt(cur,2)}</b>. GPA mục tiêu = <b>${fmt(tgt,2)}</b>.</div>
+        `;
+        return;
+      }
+
       const required = (tgt * total - cur * done) / remaining;
 
-      // Đánh giá trạng thái
-      let tagText = "OK";
+      // trạng thái chung
+      let tagText = "Khả thi";
       let tagClass = "ok";
       let msg = "";
 
       if (required <= 0) {
         tagText = "Đã dư mục tiêu";
         tagClass = "ok";
-        msg = `Bạn đã đủ/đang vượt mức cần thiết. Chỉ cần giữ GPA phần còn lại không quá thấp là vẫn đạt mục tiêu.`;
+        msg = `Bạn đang vượt mục tiêu. Chỉ cần đừng để GPA phần còn lại quá thấp là vẫn đạt mục tiêu.`;
       } else if (required > maxG) {
         tagText = "Không khả thi";
         tagClass = "bad";
-        msg = `Với thang điểm tối đa ${maxG}, mục tiêu này không thể đạt nếu chỉ còn ${remaining} tín chỉ.`;
+        msg = `Với thang điểm tối đa ${maxG}, mục tiêu này không thể đạt với ${remaining} tín chỉ còn lại.`;
       } else if (required > maxG * 0.9) {
         tagText = "Rất căng";
         tagClass = "warn";
-        msg = `Bạn cần GPA rất cao cho phần còn lại. Nên ưu tiên các môn nhiều tín chỉ và giảm rủi ro điểm thấp.`;
+        msg = `Bạn cần GPA rất cao cho phần còn lại.`;
       } else {
-        tagText = "Khả thi";
-        tagClass = "ok";
         msg = `Bạn cần duy trì GPA trung bình tối thiểu cho phần còn lại ở mức dưới đây.`;
       }
 
-      // Ví dụ “mỗi môn” nếu mọi môn đều exC tín chỉ:
-      const approxCourses = Math.max(1, Math.floor(remaining / exC));
-      // Note: chỉ là minh hoạ vì còn lại có thể không chia hết.
       const requiredClamped = clamp(required, 0, maxG);
+
+      // Quy đổi sang mức điểm chữ (chỉ meaningful nếu maxGpa=4; nếu chọn 10/5 thì phần "điểm chữ" vẫn dựa theo hệ 4).
+      // Vì bảng điểm chữ bạn đưa là hệ 4.
+      let letterBlock = "";
+      if (maxG !== 4) {
+        letterBlock = `
+          <div class="divider"></div>
+          <div class="small">
+            Bạn đang chọn thang tối đa = <b>${maxG}</b>. Phần “điểm chữ A/B/C...” phía dưới vẫn quy đổi theo <b>hệ 4</b> như bảng bạn đưa.
+            Nếu bạn muốn quy đổi theo thang khác, cần bảng quy đổi tương ứng.
+          </div>
+        `;
+      } else {
+        const minLetter = minLetterForRequiredGpa(requiredClamped);
+        if (minLetter && minLetter.status === "need") {
+          letterBlock = `
+            <div class="divider"></div>
+            <div class="mono" style="font-size:15px;">
+              Mức điểm chữ tối thiểu để “an toàn” đạt mục tiêu: <b>${minLetter.letter}</b>
+              <span class="pill ${tagClass}">≈ ${fmt(minLetter.point4,2)} / 4.0</span>
+            </div>
+            <div class="small mono">
+              Điểm gốc (hệ 10) tham khảo cho mức này: <b>${minLetter.tenRange}</b>
+            </div>
+            <div class="small">
+              Lưu ý: Đây là mức tối thiểu theo bảng quy đổi. Thực tế mỗi môn khác tín chỉ nên chiến lược tốt nhất là ưu tiên môn nhiều tín chỉ để kéo GPA.
+            </div>
+          `;
+        } else if (minLetter && minLetter.status === "already") {
+          letterBlock = `
+            <div class="divider"></div>
+            <div class="mono" style="font-size:15px;">
+              Bạn đã dư mục tiêu rồi, không cần “đạt tối thiểu A/B/C” nữa.
+            </div>
+          `;
+        } else {
+          letterBlock = `
+            <div class="divider"></div>
+            <div class="mono" style="font-size:15px;">
+              Không tìm được mức điểm chữ phù hợp (có thể do mục tiêu quá cao).
+            </div>
+          `;
+        }
+      }
+
+      const approxCourses = Math.max(1, Math.floor(remaining / exC));
 
       out.style.display = "block";
       out.innerHTML = `
         <h2>Kết quả <span class="pill ${tagClass}">${tagText}</span></h2>
 
         <div class="kpi">
-          <div class="box"><div class="t">Tổng TC</div><div class="v mono">${total}</div></div>
+          <div class="box"><div class="t">Tổng TC (tính GPA)</div><div class="v mono">${total}</div></div>
           <div class="box"><div class="t">Đã học</div><div class="v mono">${done}</div></div>
           <div class="box"><div class="t">Còn lại</div><div class="v mono">${remaining}</div></div>
         </div>
@@ -201,28 +315,23 @@
 
         <div class="mono" style="font-size:15px;">
           GPA trung bình tối thiểu cần đạt cho <b>${remaining}</b> tín chỉ còn lại:
-          <b>${fmt(requiredClamped, 2)}</b> / ${maxG}
+          <b>${fmt(requiredClamped, 3)}</b> / ${maxG}
         </div>
 
         <div class="small mono">
-          (Công thức: (GPA_mục_tiêu×TổngTC − GPA_hiện_tại×TC_đã_học) / TC_còn_lại)
+          Công thức: (GPA_mục_tiêu×TổngTC − GPA_hiện_tại×TC_đã_học) / TC_còn_lại
         </div>
 
         <div class="divider"></div>
-
         <div>${msg}</div>
 
         <div class="divider"></div>
-
         <div class="mono">
           Minh hoạ “mỗi môn” (giả sử mỗi môn ≈ <b>${exC}</b> tín chỉ):
-          khoảng <b>${approxCourses}</b> môn còn lại ⇒ bạn cần trung bình mỗi môn khoảng <b>${fmt(requiredClamped, 2)}</b>.
+          khoảng <b>${approxCourses}</b> môn ⇒ trung bình mỗi môn khoảng <b>${fmt(requiredClamped, 3)}</b>.
         </div>
 
-        <div class="small">
-          Lưu ý: Nếu các môn có tín chỉ khác nhau, “mỗi môn” không nên hiểu là giống nhau.
-          Chuẩn nhất là bạn cần đạt <b>GPA theo tín chỉ</b> ở mức ${fmt(requiredClamped, 2)} cho toàn bộ phần còn lại.
-        </div>
+        ${letterBlock}
       `;
     }
 
@@ -237,14 +346,17 @@
     });
 
     $("btnFill").addEventListener("click", () => {
-      $("totalCredits").value = 140;
-      $("doneCredits").value = 75;
-      $("currentGpa").value = 2.85;
-      $("targetGpa").value = 3.2;
+      // Case của bạn: tổng 144, đã học 104, GPA hiện tại 3.82, mục tiêu 3.60
+      $("totalCredits").value = 144;
+      $("doneCredits").value = 104;
+      $("currentGpa").value = 3.82;
+      $("targetGpa").value = 3.60;
       $("maxGpa").value = "4";
       $("exampleCourseCredits").value = "3";
       calc();
     });
+
+    renderGradeTable();
   </script>
 </body>
 </html>
